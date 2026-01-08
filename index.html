@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小致 | XIAO ZHI</title>
+    <style>
+        /* --- 核心基础设定 --- */
+        :root {
+            --bg-color: #000000;       /* 极致的黑，为了衬托光的亮度 */
+            --pandora-blue: #00FFEA;   /* 潘多拉荧光蓝：高饱和、高亮 */
+            --pandora-glow: rgba(0, 255, 234, 0.6); /* 强烈的晕染光圈 */
+            --font-main: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            --font-tech: 'Courier New', Courier, monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: #fff;
+            font-family: var(--font-main);
+            height: 100vh;
+            overflow: hidden; /* 禁止滚动，打造沉浸式单屏体验 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* --- 动态星海容器 --- */
+        #star-field {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1;
+            perspective: 1000px;
+        }
+
+        /* 单个光点精灵的基础样式 */
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: white; /* 核心是白色的，越往外越蓝 */
+            box-shadow: 0 0 10px var(--pandora-blue), 
+                        0 0 20px var(--pandora-blue), 
+                        0 0 40px var(--pandora-glow);
+            opacity: 0; /* 初始隐藏，由动画淡入 */
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+        }
+
+        /* 定义光点的浮游动画：上下左右漂浮 + 呼吸闪烁 */
+        @keyframes float-and-glow {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.2;
+            }
+            50% {
+                opacity: 1; /* 最亮时刻 */
+                transform: translate(20px, -20px) scale(1.2); /* 移动并变大 */
+            }
+            100% {
+                transform: translate(-10px, 10px) scale(0.9);
+                opacity: 0.3;
+            }
+        }
+
+        /* --- 视觉中心 --- */
+        .center-content {
+            text-align: center;
+            z-index: 10;
+            /* 玻璃拟态背景，增加文字可读性，同时保持通透 */
+            padding: 40px 60px;
+            border-radius: 20px;
+            backdrop-filter: blur(2px); 
+            border: 1px solid rgba(0, 255, 234, 0.05);
+        }
+
+        h1 {
+            font-size: 6rem;
+            font-weight: 700;
+            letter-spacing: 5px;
+            margin-bottom: 40px;
+            color: #fff;
+            /* 文字本身的荧光效果 */
+            text-shadow: 0 0 10px var(--pandora-glow), 0 0 30px var(--pandora-blue);
+            animation: text-breathe 4s infinite alternate;
+        }
+
+        @keyframes text-breathe {
+            0% { text-shadow: 0 0 10px var(--pandora-glow); opacity: 0.9; }
+            100% { text-shadow: 0 0 25px var(--pandora-glow), 0 0 50px var(--pandora-blue); opacity: 1; }
+        }
+
+        /* --- 潘多拉风格按钮 --- */
+        .btn-pandora {
+            position: relative;
+            display: inline-block;
+            padding: 18px 50px;
+            font-family: var(--font-tech);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            color: var(--bg-color); /* 文字黑色 */
+            background: var(--pandora-blue); /* 按钮荧光蓝 */
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 0 20px var(--pandora-glow); /* 初始就有发光 */
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            overflow: hidden;
+            /* 微微的圆角，不那么锋利 */
+            border-radius: 4px;
+        }
+
+        .btn-pandora:hover {
+            letter-spacing: 6px; /* 悬停时字间距拉开 */
+            background: #fff; /* 变白，更亮 */
+            box-shadow: 0 0 50px var(--pandora-blue), 0 0 100px var(--pandora-glow);
+            transform: scale(1.05);
+        }
+
+        /* --- Footer --- */
+        footer {
+            position: absolute;
+            bottom: 30px;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.3);
+            font-family: var(--font-tech);
+            letter-spacing: 2px;
+        }
+
+        /* --- 移动端适配 --- */
+        @media (max-width: 600px) {
+            h1 { font-size: 3.5rem; letter-spacing: 0px; }
+            .center-content { padding: 20px; width: 90%; }
+            .btn-pandora { padding: 15px 30px; font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="star-field"></div>
+
+    <div class="center-content">
+        <h1>小致</h1>
+        <a href="mailto:1932374794@qq.com" class="btn-pandora">
+            CONTACT ME
+        </a>
+    </div>
+
+    <footer>
+        XIAO ZHI & QI MING
+    </footer>
+
+    <script>
+        const starContainer = document.getElementById('star-field');
+        const starCount = 80; // 光点的数量，可以自己改
+
+        for (let i = 0; i < starCount; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+            
+            // 1. 随机位置 (0% - 100%)
+            const x = Math.random() * 100;
+            const y = Math.random() * 100;
+            
+            // 2. 随机大小 (2px - 5px) - 模拟远近
+            const size = Math.random() * 3 + 2;
+            
+            // 3. 随机动画时长 (3s - 8s) - 让它们动得快慢不一
+            const duration = Math.random() * 5 + 3;
+            
+            // 4. 随机动画延迟 (0s - 5s) - 避免同时开始
+            const delay = Math.random() * 5;
+
+            // 5. 随机透明度基数 - 有的亮有的暗
+            const opacity = Math.random() * 0.7 + 0.3;
+
+            // 应用样式
+            star.style.left = `${x}%`;
+            star.style.top = `${y}%`;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+            star.style.animationName = 'float-and-glow';
+            star.style.animationDuration = `${duration}s`;
+            star.style.animationDelay = `-${delay}s`; // 负数延迟让动画直接处于中间状态，不必等待
+            
+            // 将这颗星星加入宇宙
+            starContainer.appendChild(star);
+        }
+    </script>
+</body>
+</html>
+
